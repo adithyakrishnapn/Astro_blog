@@ -1,0 +1,46 @@
+---
+import BlogCard from './BlogCard.astro';
+
+export interface Props {
+  currentPostId: string;
+  category: string;
+  allPosts: any[];
+}
+
+const { currentPostId, category, allPosts } = Astro.props;
+
+// Filter posts matching category, excluding current post
+let related = allPosts.filter(
+  (post) => post.id !== currentPostId && post.data.category === category
+);
+
+// If not enough posts in same category, fill with other posts
+if (related.length < 3) {
+  const remaining = allPosts.filter(
+    (post) => post.id !== currentPostId && !related.includes(post)
+  );
+  related = [...related, ...remaining].slice(0, 3);
+} else {
+  related = related.slice(0, 3);
+}
+---
+
+{related.length > 0 && (
+  <section class="mt-20 border-t border-gray-200 pt-16">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h3 class="text-2xl font-bold tracking-tight text-gray-950">Related Articles</h3>
+        <p class="text-sm text-gray-500 mt-1">Explore more insights from the Arivix team</p>
+      </div>
+      <a href="/blog" class="text-sm font-semibold text-gray-950 hover:underline">
+        View All →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+      {related.map((post) => (
+        <BlogCard post={post} />
+      ))}
+    </div>
+  </section>
+)}

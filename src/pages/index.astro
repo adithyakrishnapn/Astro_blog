@@ -1,11 +1,125 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import FeaturedPost from '../components/FeaturedPost.astro';
+import BlogCard from '../components/BlogCard.astro';
+import CategoryBadge from '../components/CategoryBadge.astro';
+import { getCollection } from 'astro:content';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// Fetch non-draft blog posts sorted by date (newest first)
+const posts = (await getCollection('blogs'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const featuredPost = posts[0];
+const recentPosts = posts.slice(1);
+
+// Extract unique categories
+const categories = Array.from(new Set(posts.map((p) => p.data.category)));
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Arivix Blog — Omnichannel AI Agents & Automation Insights">
+  <div class="arivix-grid-container">
+    <div class="arivix-side-col hidden md:block"></div>
+    <div class="arivix-main-col px-6 py-12 md:px-12 md:py-16">
+      
+      <!-- Hero Section -->
+      <section class="text-center max-w-3xl mx-auto py-8 md:py-12">
+        <span class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-gray-700 mb-6">
+          <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Arivix Engineering & Product Blog
+        </span>
+
+        <h1 class="text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl lg:text-6xl leading-[1.1]">
+          Insights on AI Agents, Voice Intelligence & Automation
+        </h1>
+
+        <p class="mt-6 text-lg text-gray-600 leading-relaxed">
+          Deep dives into building, scaling, and orchestrating autonomous AI agents across Voice, WhatsApp, SMS, and Web.
+        </p>
+      </section>
+
+      <!-- Featured Post Spotlight -->
+      {featuredPost && (
+        <div class="mt-10">
+          <FeaturedPost post={featuredPost} />
+        </div>
+      )}
+
+      <!-- Category Filter Bar -->
+      <section class="mt-16 border-t border-gray-200 pt-12">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-gray-950">Latest Articles</h2>
+            <p class="text-sm text-gray-500 mt-1">Explore our latest engineering and growth guides</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <CategoryBadge category="All" active={true} href="/blog" />
+            {categories.map((cat) => (
+              <CategoryBadge category={cat} href={`/blog?category=${encodeURIComponent(cat)}`} />
+            ))}
+          </div>
+        </div>
+
+        <!-- Recent Posts Grid -->
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {recentPosts.length > 0 ? (
+            recentPosts.map((post) => <BlogCard post={post} />)
+          ) : (
+            posts.map((post) => <BlogCard post={post} />)
+          )}
+        </div>
+
+        <div class="mt-12 text-center">
+          <a
+            href="/blog"
+            class="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-8 py-3 text-sm font-semibold text-gray-950 shadow-sm transition-all hover:bg-gray-50 hover:shadow"
+          >
+            Explore All Blog Posts
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- CTA Section Banner -->
+      <section class="mt-20 overflow-hidden rounded-3xl border border-gray-900 bg-gray-950 p-8 md:p-12 text-white text-center md:text-left shadow-2xl">
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-12 items-center">
+          <div class="md:col-span-8">
+            <span class="inline-block rounded-full bg-gray-800 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-300">
+              The Conversational AI Stack
+            </span>
+            <h2 class="mt-4 text-3xl font-bold tracking-tight sm:text-4xl text-white">
+              Convert Every Customer Reach Out Into Revenue
+            </h2>
+            <p class="mt-3 text-base text-gray-300 leading-relaxed max-w-2xl">
+              Replace legacy call centers with AI agents operating across Voice, WhatsApp, and Web at $0.06 per conversation.
+            </p>
+          </div>
+
+          <div class="md:col-span-4 flex flex-col sm:flex-row md:flex-col gap-3 justify-center md:items-end">
+            <a
+              href="https://www.arivix.in/"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-bold text-gray-950 transition-all hover:bg-gray-100 shadow"
+            >
+              Book a Demo
+            </a>
+            <a
+              href="https://app.arivix.in/"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center justify-center rounded-full border border-gray-700 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-gray-900"
+            >
+              Sign in to Studio
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+    <div class="arivix-side-col hidden md:block"></div>
+  </div>
 </Layout>

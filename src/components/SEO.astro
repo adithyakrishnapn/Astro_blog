@@ -1,0 +1,107 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  articleDate?: Date;
+  author?: string;
+  category?: string;
+  type?: 'website' | 'article';
+  canonicalUrl?: string;
+}
+
+const {
+  title,
+  description,
+  image = '/images/og-default.png',
+  articleDate,
+  author = 'Arivix',
+  category,
+  type = 'website',
+  canonicalUrl = Astro.url.href,
+} = Astro.props;
+
+const siteTitle = title.includes('Arivix') ? title : `${title} — Arivix Blog`;
+const absoluteImageUrl = new URL(image, Astro.site || 'https://blog.arivix.in').href;
+
+// JSON-LD Structured Data
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Arivix',
+  url: 'https://www.arivix.in',
+  logo: 'https://www.arivix.in/assets/logo/logo.svg',
+  description: 'The Omnichannel AI Agent Platform for Business',
+};
+
+const articleSchema = type === 'article' ? {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description: description,
+  image: [absoluteImageUrl],
+  datePublished: articleDate ? articleDate.toISOString() : undefined,
+  author: {
+    '@type': 'Organization',
+    name: author,
+  },
+  publisher: organizationSchema,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl,
+  },
+  articleSection: category,
+} : null;
+
+const breadcrumbSchema = type === 'article' ? {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: 'https://www.arivix.in',
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Blog',
+      item: new URL('/blog', Astro.site || 'https://blog.arivix.in').href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: title,
+      item: canonicalUrl,
+    },
+  ],
+} : null;
+---
+
+<!-- Basic Meta -->
+<title>{siteTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={author} />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="alternate" type="application/rss+xml" title="Arivix Blog RSS Feed" href="/rss.xml" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:site_name" content="Arivix Blog" />
+<meta property="og:title" content={siteTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={absoluteImageUrl} />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalUrl} />
+<meta name="twitter:title" content={siteTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={absoluteImageUrl} />
+
+<!-- JSON-LD Structured Data -->
+<script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+{articleSchema && <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />}
+{breadcrumbSchema && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />}

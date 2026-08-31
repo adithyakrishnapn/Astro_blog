@@ -1,0 +1,178 @@
+---
+import Layout from './Layout.astro';
+import CategoryBadge from '../components/CategoryBadge.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import ShareButtons from '../components/ShareButtons.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
+
+export interface Props {
+  post: {
+    id: string;
+    body?: string;
+    data: {
+      title: string;
+      description: string;
+      pubDate: Date;
+      author: string;
+      category: string;
+      tags: string[];
+      heroImage?: string;
+    };
+  };
+  headings?: { depth: number; text: string; slug: string }[];
+  allPosts?: any[];
+}
+
+const { post, headings = [], allPosts = [] } = Astro.props;
+
+const wordCount = post.body ? post.body.split(/\s+/).length : 500;
+const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+const formattedDate = new Date(post.data.pubDate).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<Layout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.heroImage}
+  type="article"
+  articleDate={post.data.pubDate}
+  author={post.data.author}
+  category={post.data.category}
+>
+  <div class="arivix-grid-container">
+    <div class="arivix-side-col hidden md:block"></div>
+    <div class="arivix-main-col px-6 py-12 md:px-12 md:py-16">
+      
+      <!-- Breadcrumbs -->
+      <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-8" aria-label="Breadcrumb">
+        <a href="/" class="hover:text-gray-950 transition-colors">Home</a>
+        <span>/</span>
+        <a href="/blog" class="hover:text-gray-950 transition-colors">Blog</a>
+        <span>/</span>
+        <span class="text-gray-950 truncate max-w-xs">{post.data.title}</span>
+      </nav>
+
+      <!-- Article Header -->
+      <header class="max-w-4xl">
+        <div class="flex items-center gap-3 mb-4">
+          <CategoryBadge category={post.data.category} active={true} />
+          <span class="text-xs text-gray-400">•</span>
+          <span class="text-xs font-medium text-gray-500">{readingTimeMinutes} min read</span>
+        </div>
+
+        <h1 class="text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl md:text-5xl leading-[1.15]">
+          {post.data.title}
+        </h1>
+
+        <p class="mt-6 text-lg text-gray-600 leading-relaxed max-w-3xl">
+          {post.data.description}
+        </p>
+
+        <!-- Meta Bar -->
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-gray-200 py-4">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-950 text-sm font-semibold text-white shadow-sm">
+              {post.data.author.charAt(0)}
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-gray-950">{post.data.author}</p>
+              <p class="text-xs text-gray-500">Published on <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time></p>
+            </div>
+          </div>
+
+          <ShareButtons title={post.data.title} />
+        </div>
+      </header>
+
+      <!-- Hero Image -->
+      {post.data.heroImage && (
+        <div class="mt-10 overflow-hidden rounded-3xl border border-gray-200 shadow-sm max-w-4xl">
+          <img
+            src={post.data.heroImage}
+            alt={post.data.title}
+            class="h-auto w-full object-cover max-h-[500px]"
+          />
+        </div>
+      )}
+
+      <!-- Main Layout Grid (Content + TOC) -->
+      <div class="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 max-w-5xl">
+        
+        <!-- Article Content -->
+        <div class="lg:col-span-8">
+          <article class="prose">
+            <slot />
+          </article>
+
+          <!-- Article Tags -->
+          {post.data.tags && post.data.tags.length > 0 && (
+            <div class="mt-12 flex flex-wrap items-center gap-2 border-t border-gray-200 pt-6">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 mr-2">Tags:</span>
+              {post.data.tags.map((tag) => (
+                <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <!-- Author Bio Box -->
+          <div class="mt-10 flex items-start gap-4 rounded-3xl border border-gray-200 bg-gray-50/70 p-6">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-950 text-base font-bold text-white shadow">
+              {post.data.author.charAt(0)}
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-gray-950">Written by {post.data.author}</h4>
+              <p class="mt-1 text-xs text-gray-600 leading-relaxed">
+                Building the future of conversational AI at Arivix. Deploying autonomous AI agents across Voice, WhatsApp, SMS, and Web.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar (TOC) -->
+        <aside class="lg:col-span-4">
+          <div class="sticky top-28 space-y-8">
+            <TableOfContents headings={headings} />
+
+            <!-- CTA Card -->
+            <div class="rounded-3xl border border-gray-900 bg-gray-950 p-6 text-white shadow-xl">
+              <span class="inline-block rounded-full bg-gray-800 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gray-300">
+                Arivix AI Agent Platform
+              </span>
+              <h4 class="mt-4 text-lg font-bold leading-tight">Ready to automate customer interactions?</h4>
+              <p class="mt-2 text-xs text-gray-300 leading-relaxed">
+                Build & scale AI agents for Voice, WhatsApp, and Web at $0.06 per conversation.
+              </p>
+              <a
+                href="https://www.arivix.in/"
+                target="_blank"
+                rel="noopener"
+                class="mt-6 inline-flex w-full items-center justify-center rounded-full bg-white px-5 py-2.5 text-xs font-bold text-gray-950 transition-all hover:bg-gray-100"
+              >
+                Book a Demo
+              </a>
+            </div>
+
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Related Posts -->
+      <RelatedPosts
+        currentPostId={post.id}
+        category={post.data.category}
+        allPosts={allPosts}
+      />
+
+    </div>
+    <div class="arivix-side-col hidden md:block"></div>
+  </div>
+</Layout>

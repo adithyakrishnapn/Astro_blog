@@ -1,0 +1,100 @@
+---
+import CategoryBadge from './CategoryBadge.astro';
+
+export interface Props {
+  post: {
+    id: string;
+    slug?: string;
+    body?: string;
+    data: {
+      title: string;
+      description: string;
+      pubDate: Date;
+      author: string;
+      category: string;
+      heroImage?: string;
+    };
+  };
+}
+
+const { post } = Astro.props;
+const slug = post.slug || post.id.replace(/\.mdx?$/, '');
+
+const wordCount = post.body ? post.body.split(/\s+/).length : 500;
+const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+const formattedDate = new Date(post.data.pubDate).toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<section class="group relative overflow-hidden rounded-3xl border border-gray-200 bg-white transition-all duration-300 hover:border-gray-300 hover:shadow-2xl">
+  <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+    
+    <!-- Image -->
+    <div class="relative lg:col-span-7 bg-gray-100 min-h-[300px] lg:min-h-[440px]">
+      {post.data.heroImage ? (
+        <img
+          src={post.data.heroImage}
+          alt={post.data.title}
+          class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+      ) : (
+        <div class="flex h-full w-full items-center justify-center bg-gray-900 text-white font-semibold">
+          Arivix Feature
+        </div>
+      )}
+      <div class="absolute top-6 left-6">
+        <CategoryBadge category={post.data.category} active={true} />
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="flex flex-col justify-between p-8 lg:col-span-5 lg:p-12">
+      <div>
+        <div class="flex items-center gap-3 text-xs font-medium text-gray-500 mb-4">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700 font-semibold">
+            Featured Article
+          </span>
+          <span>•</span>
+          <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+          <span>•</span>
+          <span>{readingTimeMinutes} min read</span>
+        </div>
+
+        <h2 class="text-2xl font-bold leading-tight tracking-tight text-gray-950 lg:text-3xl transition-colors group-hover:text-blue-600">
+          <a href={`/blog/${slug}`}>
+            {post.data.title}
+          </a>
+        </h2>
+
+        <p class="mt-4 text-base text-gray-600 leading-relaxed">
+          {post.data.description}
+        </p>
+      </div>
+
+      <div class="mt-8 flex items-center justify-between border-t border-gray-100 pt-6">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-gray-950 text-xs font-semibold text-white">
+            {post.data.author.charAt(0)}
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-gray-950">{post.data.author}</p>
+            <p class="text-[11px] text-gray-500">Core Contributor</p>
+          </div>
+        </div>
+
+        <a href={`/blog/${slug}`} class="inline-flex items-center gap-2 rounded-full bg-gray-950 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-gray-800">
+          Read Story
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</section>
