@@ -14,20 +14,20 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 {tocHeadings.length > 0 && (
-  <nav class="rounded-3xl border border-gray-200 bg-gray-50/50 p-6 backdrop-blur-sm">
+  <nav class="rounded-2xl sm:rounded-3xl border border-gray-200 bg-gray-50/70 p-5 sm:p-6 backdrop-blur-sm">
     <div class="flex items-center gap-2 mb-4">
-      <svg class="h-4 w-4 text-gray-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg class="h-4 w-4 text-gray-900 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
       </svg>
       <h4 class="text-xs font-semibold uppercase tracking-wider text-gray-950">Table of Contents</h4>
     </div>
 
-    <ul class="space-y-2.5 text-sm">
+    <ul class="space-y-2 text-xs sm:text-sm">
       {tocHeadings.map((heading) => (
-        <li class={heading.depth === 3 ? 'pl-4 text-xs' : 'font-medium'}>
+        <li class={heading.depth === 3 ? 'pl-3 text-xs' : 'font-medium'}>
           <a
             href={`#${heading.slug}`}
-            class="text-gray-600 transition-colors hover:text-gray-950 hover:underline"
+            class="text-gray-600 transition-colors hover:text-gray-950 hover:underline block break-words leading-relaxed"
           >
             {heading.text}
           </a>
